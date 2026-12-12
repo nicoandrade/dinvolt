@@ -1,14 +1,13 @@
 {
-  "version": "1.7.16",
+  "version": "1.7.30",
   "dependencies": {
-    "better-auth": "1.7.16",
-    "@better-auth/drizzle-adapter": "1.7.16",
-    "@react-email/components": "1.0.12",
-    "@react-email/render": "2.2.0"
+    "better-auth": "1.7.30",
+    "@better-auth/drizzle-adapter": "1.7.30",
+    "react-email": "6.11.20"
   },
   "devDependencies": {
-    "auth": "1.7.16",
-    "@clack/prompts": "1.8.1",
+    "auth": "1.7.30",
+    "@clack/prompts": "1.9.0",
     "jiti": "2.7.0"
   }
 }

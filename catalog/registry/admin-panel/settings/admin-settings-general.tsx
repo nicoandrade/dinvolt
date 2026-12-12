@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -33,6 +33,7 @@ const generalSchema = z.object({
 
 const AdminSettingsGeneral = () => {
   const id = useId();
+  const [previewed, setPreviewed] = useState(false);
   const form = useForm<z.infer<typeof generalSchema>>({
     defaultValues: { name: "Acme", description: "", logo: null },
     resolver: zodResolver(generalSchema),
@@ -42,7 +43,10 @@ const AdminSettingsGeneral = () => {
       aria-label="General settings"
       className="flex w-full max-w-4xl flex-col gap-8"
       noValidate
-      onSubmit={form.handleSubmit((values) => form.reset(values))}
+      onSubmit={form.handleSubmit((values) => {
+        form.reset(values);
+        setPreviewed(true);
+      })}
     >
       <SettingsSection
         description="The basic information that identifies your application."
@@ -146,8 +150,11 @@ const AdminSettingsGeneral = () => {
       </SettingsSection>
       <SettingsFormActions
         dirty={form.formState.isDirty}
-        onDiscard={() => form.reset()}
-        previewed={form.formState.isSubmitSuccessful}
+        onDiscard={() => {
+          form.reset();
+          setPreviewed(false);
+        }}
+        previewed={previewed}
       />
     </form>
   );

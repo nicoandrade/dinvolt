@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import * as prompts from "@clack/prompts";
 
+import { starterNodeRange } from "./development.ts";
 import { readOrdinaryFile, requiredProjectFile } from "./files.ts";
 import { findProject } from "./project-configuration.ts";
 import type { ExistingProject } from "./project-configuration.ts";
@@ -837,6 +838,10 @@ export async function setupVercel(
       );
     }
   }
+  // Earlier starters used a broad minimum or omitted engines. Preserve their
+  // previous hosting setting when rerunning setup.
+  const nodeVersion =
+    manifest.engines?.node === starterNodeRange ? starterNodeRange : "24.x";
   const run = dependencies.run ?? vercelRunner(local.root);
   const { team, project } = await selectProject(local.root, run, ui, remote);
   const origin = await productionOrigin(run, ui, project, team);
@@ -850,9 +855,10 @@ export async function setupVercel(
     origin
   );
   ui.report(
-    `Hosting plan: ${team.slug}/${project.name}\nRepository: ${remote.url}\nProduction branch: main\nFramework: Next.js · Node.js 24 · root: ${git.rootDirectory ?? "."}\nBuild/install/output: framework and lockfile defaults\nTargets: ${targets.join(", ")}\n${project.link ? "The existing Git integration remains active. Avoid pushes while applying configuration." : "Variables are saved before connecting Git. Connecting may trigger a provider-side initial build of the published repository."}\nApply reviewed migrations explicitly before the next Git build. No source upload, commit, push or deploy command is run.`
+    `Hosting plan: ${team.slug}/${project.name}\nRepository: ${remote.url}\nProduction branch: main\nFramework: Next.js · Node.js ${nodeVersion} · root: ${git.rootDirectory ?? "."}\nBuild/install/output: framework and lockfile defaults\nTargets: ${targets.join(", ")}\n${project.link ? "The existing Git integration remains active. Avoid pushes while applying configuration." : "Variables are saved before connecting Git. Connecting may trigger a provider-side initial build of the published repository."}\nApply reviewed migrations explicitly before the next Git build. No source upload, commit, push or deploy command is run.`
   );
   ui.progress?.("plan", {
+    nodeVersion,
     team: team.id,
     project: project.id,
     name: project.name,
@@ -896,7 +902,7 @@ export async function setupVercel(
       "--framework",
       "nextjs",
       "--node-version",
-      "24.x",
+      nodeVersion,
       ...(git.rootDirectory
         ? ["--root-directory", git.rootDirectory]
         : ["--auto-detect", "root-directory"]),
@@ -1014,7 +1020,7 @@ export async function setupVercel(
   assertProject(beforeConnect, team, project.id, remote);
   if (
     beforeConnect.framework !== "nextjs" ||
-    beforeConnect.nodeVersion !== "24.x" ||
+    beforeConnect.nodeVersion !== nodeVersion ||
     (beforeConnect.rootDirectory ?? null) !== git.rootDirectory ||
     (beforeConnect.buildCommand ?? null) !== null ||
     (beforeConnect.installCommand ?? null) !== null ||

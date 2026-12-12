@@ -120,6 +120,12 @@ async function copyProfileTree(
           area === "admin" ? "@/hooks/admin/" : "@/hooks/"
         )
         .replaceAll("@/playground/showcase/", `@/playground/showcase/${area}/`)
+        // Recharts 3.11 types the legend wrapper separately from its content.
+        // Apply the offset to the rendered legend without editing the snapshot.
+        .replace(
+          /content=\{<ChartLegendContent nameKey="browser" \/>\}\s+className="translate-y-2"/u,
+          'content={<ChartLegendContent nameKey="browser" className="translate-y-2" />}'
+        )
         .replaceAll("__DINVOLT_STYLE__", area === "admin" ? "vega" : "luma");
       await writeChanged(join(directory, destination), content);
       files.push(destination);

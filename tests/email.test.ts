@@ -9,7 +9,7 @@ test("email headers use the shared icon version and keep reset tokens out of log
       `
     import assert from "node:assert/strict";
     import { mock } from "bun:test";
-    mock.module("@react-email/components", () => ({ Img: "img", Section: "section" }));
+    mock.module("react-email", () => ({ Img: "img", Section: "section" }));
     mock.module("@/lib/icons", () => ({ iconVersion: "0123456789abcdef" }));
     const jsx = (type, props) => ({ type, props });
     mock.module("react/jsx-runtime", () => ({ jsx, jsxs: jsx }));
@@ -36,7 +36,7 @@ test("recovery email requires configuration, sends both formats and sanitizes pr
     let payload;
     let providerError = null;
     let calls = 0;
-    mock.module("@react-email/render", () => ({
+    mock.module("react-email", () => ({
       render: async (element) => {
         assert.equal(element.props.url, "https://example.com/reset?token=private");
         return "<p>Reset your password</p>";

@@ -170,7 +170,7 @@ test("bundled skill installs through the real CLI with a portable lock and prese
       const lockPath = join(directory, "skills-lock.json");
       const lock = await readFile(lockPath, "utf-8")
         .then((content) => JSON.parse(content))
-        .catch(() => ({ version: 1, skills: {} }));
+        .catch(() => ({ version: 2, skills: {} }));
       const source = args[2]!;
       const names = args.slice(4, args.indexOf("--agent"));
       for (const name of names) {

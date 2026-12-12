@@ -3,6 +3,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import packageJson from "../package.json" with { type: "json" };
 import { prepareAuthStarter } from "../src/auth.ts";
 import { createNextProject, runCreateNextApp } from "../src/create.ts";
 import { prepareDatabaseStarter } from "../src/database.ts";
@@ -31,11 +32,11 @@ test("local URLs support package names that are not DNS labels", () => {
   );
 });
 
-test("create checks the Node.js version needed by Portless and Ultracite", () => {
-  for (const version of ["22.22.2", "23.11.0", "24.0.0", "24.14.9"]) {
-    expect(() => checkDevelopmentRuntime(version)).toThrow("Node.js 24.15");
+test("create uses the same Node.js major as the generated application", () => {
+  for (const version of ["22.22.2", "24.15.0", "25.9.0", "27.0.0"]) {
+    expect(() => checkDevelopmentRuntime(version)).toThrow("Node.js 26.x");
   }
-  expect(() => checkDevelopmentRuntime("24.15.0")).not.toThrow();
+  expect(() => checkDevelopmentRuntime("26.15.0")).not.toThrow();
   expect(() => checkDevelopmentRuntime("26.0.0")).not.toThrow();
 });
 
@@ -66,13 +67,27 @@ test.each([
     );
     const url = developmentUrl(name);
     expect(manifest.name).toBe(name);
+    expect(manifest.dependencies.next).toBe(
+      packageJson.dependencies["create-next-app"]
+    );
+    expect(manifest.devDependencies["@next/env"]).toBe(
+      `^${manifest.dependencies.next}`
+    );
+    expect(manifest.dependencies.react).toBe(
+      manifest.dependencies["react-dom"]
+    );
+    expect(manifest.devDependencies["@tailwindcss/turbopack"]).toBe(
+      manifest.devDependencies.tailwindcss
+    );
     expect(manifest.scripts.dev).toBe(
       `node scripts/with-database-env.mjs development portless ${new URL(url).hostname} next dev`
     );
     expect(manifest.scripts.build).toBe("next build");
     expect(manifest.scripts.start).toBe("next start");
-    expect(manifest.devDependencies.portless).toBe("0.15.13");
-    expect(manifest.engines.node).toBe(">=24.15.0");
+    expect(manifest.devDependencies.portless).toBe("0.19.0");
+    expect(manifest.engines.node).toBe("26.x");
+    expect(manifest.devDependencies["@types/node"]).toMatch(/^\^26\./u);
+    expect(await readFile(join(project.path, ".nvmrc"), "utf-8")).toBe("26\n");
     expect(
       await readFile(join(project.path, "docs/licenses/dinvolt.txt"))
     ).toEqual(await readFile(new URL("../LICENSE", import.meta.url)));
@@ -163,6 +178,7 @@ test("public-only starter has public documentation and no backend setup", async 
   expect(
     await readFile(join(project.path, "docs/licenses/dinvolt.txt"))
   ).toEqual(await readFile(new URL("../LICENSE", import.meta.url)));
+  expect(readme).toContain("Node.js 26.x");
   expect(readme).toContain("npm run dev");
   expect(readme).toContain("https://public-site.localhost");
   expect(readme).toContain("src/components/logo-complete.tsx");

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -60,6 +60,7 @@ const preferencesSchema = z.object({
 
 const AdminSettingsPreferences = () => {
   const id = useId();
+  const [previewed, setPreviewed] = useState(false);
   const form = useForm<z.infer<typeof preferencesSchema>>({
     defaultValues: {
       language: "en",
@@ -74,7 +75,10 @@ const AdminSettingsPreferences = () => {
       aria-label="Preferences settings"
       className="flex w-full max-w-4xl flex-col gap-8"
       noValidate
-      onSubmit={form.handleSubmit((values) => form.reset(values))}
+      onSubmit={form.handleSubmit((values) => {
+        form.reset(values);
+        setPreviewed(true);
+      })}
     >
       <SettingsSection
         description="Example language, time zone and date preferences."
@@ -165,8 +169,11 @@ const AdminSettingsPreferences = () => {
       </SettingsSection>
       <SettingsFormActions
         dirty={form.formState.isDirty}
-        onDiscard={() => form.reset()}
-        previewed={form.formState.isSubmitSuccessful}
+        onDiscard={() => {
+          form.reset();
+          setPreviewed(false);
+        }}
+        previewed={previewed}
       />
     </form>
   );

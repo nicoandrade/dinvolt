@@ -19,11 +19,13 @@ export function developmentUrl(projectName: string) {
   return `https://${name}.localhost`;
 }
 
+export const starterNodeMajor = "26";
+export const starterNodeRange = `${starterNodeMajor}.x`;
+
 export function checkDevelopmentRuntime(version = process.versions.node) {
-  const [major = 0, minor = 0] = version.split(".").map(Number);
-  if (major < 24 || (major === 24 && minor < 15)) {
+  if (version.split(".")[0] !== starterNodeMajor) {
     throw new Error(
-      "Creating a starter requires Node.js 24.15 or later for Portless and Ultracite. Upgrade Node.js and run dinvolt create again."
+      `New projects use Node.js ${starterNodeRange}. Switch to Node.js ${starterNodeMajor} and run dinvolt create again.`
     );
   }
 }

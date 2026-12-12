@@ -31,7 +31,7 @@ function wizard(type?: ProjectType, advanced = false) {
     },
     multiselect: async (options) => {
       questions.push(options.message);
-      return options.initialValues ?? [];
+      return [...(options.initialValues ?? [])];
     },
     text: async (options) => {
       questions.push(options.message);

@@ -6,7 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
-[Compare unreleased changes](https://github.com/nicoandrade/dinvolt/compare/v0.6.1...HEAD)
+[Compare unreleased changes](https://github.com/nicoandrade/dinvolt/compare/v0.7.0...HEAD)
+
+## 0.7.0 - 2026-12-12
+
+[Compare changes](https://github.com/nicoandrade/dinvolt/compare/v0.6.1...v0.7.0)
+
+### Changed
+
+- **Breaking change.** Switch to Node.js 26.x before running `dinvolt create`. New projects target Node.js 26.x in `package.json`, include a `.nvmrc` for Node.js 26 and use matching TypeScript definitions. Other CLI commands keep their existing Node.js requirements.
+- `dinvolt vercel setup` selects and verifies Node.js 26.x for new projects. Earlier starters with the original Node.js 24 minimum or no declared engine keep the previous 24.x hosting setting.
+- New projects use Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.5 and shadcn 4.24.1. Existing applications keep their installed dependencies.
+- Admin projects use Better Auth 1.7.30, tRPC 11.36.13 and TanStack Query 5.108.7. Password recovery emails now use the unified `react-email` package. Turso projects use Drizzle ORM and Kit 1.0.0-rc.6.
+- Update project tooling to Ultracite 8.3.2, Skills 1.10.1, Portless 0.19.0 and Vercel CLI 69.1.0.
+
+### Fixed
+
+- Keep the preview confirmation visible in General and Preferences after React Hook Form resets the form. Discarding changes clears the confirmation.
 
 ## 0.6.1 - 2026-11-09
 

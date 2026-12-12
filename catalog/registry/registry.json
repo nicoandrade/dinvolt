@@ -58,8 +58,8 @@
         "switch"
       ],
       "dependencies": [
-        "react-hook-form@7.91.0",
-        "@hookform/resolvers@7.0.2",
+        "react-hook-form@7.93.0",
+        "@hookform/resolvers@7.0.14",
         "zod@4.6.7",
         "@tanstack/react-table@9.3.1"
       ],

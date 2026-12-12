@@ -37,7 +37,8 @@ export async function checkGallery(browser: Browser, origin: string) {
     await staticContext.close();
   }
 
-  const context = await browser.newContext({ serviceWorkers: "block" });
+  // The login iframe needs its scoped worker to finish hydration.
+  const context = await browser.newContext();
   const { promise: hydrated, resolve: releaseScripts } =
     Promise.withResolvers<undefined>();
   const errors: string[] = [];
@@ -75,10 +76,9 @@ export async function checkGallery(browser: Browser, origin: string) {
     releaseScripts();
     const frame = page.locator(`iframe[src="${preview}"]`);
     await frame.waitFor();
-    await page
-      .frameLocator(`iframe[src="${preview}"]`)
-      .getByLabel("Email", { exact: true })
-      .waitFor();
+    const login = frame.contentFrame();
+    await login.locator('[data-preview-ready="true"]').waitFor();
+    await login.getByLabel("Email", { exact: true }).waitFor();
     assert.deepEqual(
       previews,
       [preview],

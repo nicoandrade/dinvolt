@@ -1,5 +1,5 @@
 /* eslint-disable shadcn/no-inline-styles -- Email clients need inline styles independently of the web stylesheet. */
-import { Img, Section } from "@react-email/components";
+import { Img, Section } from "react-email";
 
 import { iconVersion } from "@/lib/icons";
 

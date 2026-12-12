@@ -19,7 +19,7 @@ test.each(["public", "public-admin", "admin"] as const)(
           ? projectType
           : options.initialValue!) as NonNullable<typeof options.initialValue>,
       text: async (options) => options.defaultValue ?? "",
-      multiselect: async (options) => options.initialValues ?? [],
+      multiselect: async (options) => [...(options.initialValues ?? [])],
       note: () => {},
     });
     const automated = resolveCreateOptions({ ...base, projectType }, "npm");

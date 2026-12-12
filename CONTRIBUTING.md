@@ -4,7 +4,7 @@ Bug reports, documentation improvements and focused pull requests are welcome. F
 
 ## Local setup
 
-Use Node.js 24 or later, Git and the Bun version declared in `package.json`.
+Use Node.js 26.x, Git and the Bun version declared in `package.json`.
 
 ```sh
 git clone https://github.com/nicoandrade/dinvolt.git

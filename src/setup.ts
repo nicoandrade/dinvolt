@@ -8,8 +8,13 @@ import { promisify } from "node:util";
 
 import { detectPackageManager, runScriptCommand } from "nypm";
 
+import packageJson from "../package.json" with { type: "json" };
 import type { DatabaseEnvironment, DatabaseProvider } from "./database.ts";
-import { developmentUrl } from "./development.ts";
+import {
+  developmentUrl,
+  starterNodeMajor,
+  starterNodeRange,
+} from "./development.ts";
 import { readOrdinaryFile } from "./files.ts";
 import { runCommand } from "./process.ts";
 import { defaultProjectType, hasAdministration } from "./project-type.ts";
@@ -179,11 +184,17 @@ export async function prepareStarter(
     ...manifest.scripts,
     dev: `portless ${new URL(url).hostname} next dev`,
   };
+  // Keep the Turbopack loader and Tailwind on the same patch.
+  const tailwindVersion = "4.3.5";
   manifest.devDependencies = {
     ...manifest.devDependencies,
-    portless: "0.15.13",
+    "@tailwindcss/turbopack": tailwindVersion,
+    "@types/node": "^26.6.12",
+    portless: "0.19.0",
+    tailwindcss: tailwindVersion,
   };
-  manifest.engines = { ...manifest.engines, node: ">=24.15.0" };
+  manifest.engines = { ...manifest.engines, node: starterNodeRange };
+  await writeFile(join(directory, ".nvmrc"), `${starterNodeMajor}\n`);
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   for (const [sourceName, target] of [
     ["page.tsx", "src/app/page.tsx"],
@@ -352,7 +363,7 @@ export async function configureProject(
             }
           : {}),
         ultracite: {
-          version: "8.1.1",
+          version: packageJson.dependencies.ultracite,
           linter: setup.linter,
           agents: ["universal"],
           frameworks: ["react", "next"],

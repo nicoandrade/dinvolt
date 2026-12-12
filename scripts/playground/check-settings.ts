@@ -225,7 +225,9 @@ export const checkSettings = async (
     await preview.click();
     await general
       .getByRole("status")
-      .getByText("Preview updated. Nothing was saved to your application.")
+      .filter({
+        hasText: "Preview updated. Nothing was saved to your application.",
+      })
       .waitFor();
     assert.equal(await preview.isDisabled(), true);
     const logoFile = {
@@ -311,7 +313,9 @@ export const checkSettings = async (
       .click();
     await preferences
       .getByRole("status")
-      .getByText("Preview updated. Nothing was saved to your application.")
+      .filter({
+        hasText: "Preview updated. Nothing was saved to your application.",
+      })
       .waitFor();
     await page.reload();
     assert.equal(await compact.getAttribute("aria-checked"), "false");

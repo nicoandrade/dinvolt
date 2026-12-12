@@ -1,5 +1,5 @@
-import { render, toPlainText } from "@react-email/render";
 import { createElement } from "react";
+import { render, toPlainText } from "react-email";
 
 import { ResetPasswordEmail } from "@/emails/reset-password-email";
 

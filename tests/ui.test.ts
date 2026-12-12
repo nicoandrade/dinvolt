@@ -283,7 +283,7 @@ test("prepares the chosen presets with shared scoped CSS and separate component 
   );
   expect(manifest.dependencies.next).toBe("16.4.2");
   expect(manifest.dependencies.custom).toBe("1.0.0");
-  expect(manifest.dependencies["@fontsource-variable/inter"]).toBe("^5.3.0");
+  expect(manifest.dependencies["@fontsource-variable/inter"]).toBe("^5.3.1");
   const instructions = await readFile(join(root, "AGENTS.md"), "utf-8");
   expect(instructions).toContain("# Existing project instructions");
   expect(instructions).toContain("dinvolt ui add <component>");

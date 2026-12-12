@@ -53,6 +53,7 @@ async function fixture(provider?: DatabaseProvider) {
     join(root, "package.json"),
     JSON.stringify({
       name: "hosting-test",
+      engines: { node: "26.x" },
       scripts: { build: "next build" },
       dependencies: { next: "16.4.2" },
     })
@@ -189,7 +190,7 @@ function harness(
         const rootIndex = command.args.indexOf("--root-directory");
         Object.assign(project, {
           framework: "nextjs",
-          nodeVersion: "24.x",
+          nodeVersion: command.args[command.args.indexOf("--node-version") + 1],
           rootDirectory: rootIndex === -1 ? null : command.args[rootIndex + 1],
           buildCommand: null,
           installCommand: null,
@@ -333,6 +334,8 @@ test("public project creates hosting after login and never asks for DB/auth/emai
   const h = harness({ create: true, login: true, preview: true });
   const original = await readFile(join(root, ".env.local"), "utf-8");
   await setupVercel(root, h.ui, h);
+  expect(h.project.nodeVersion).toBe("26.x");
+  expect(h.reports.join("\n")).toContain("Node.js 26.x");
   expect(h.calls.some(({ args }) => args[0] === "login")).toBe(true);
   expect(h.variables.map(({ key }) => key)).toEqual(["NEXT_PUBLIC_SITE_URL"]);
   expect(h.variables[0]?.value).toBe("https://actual-assigned-42.vercel.app");
@@ -352,6 +355,18 @@ test("public project creates hosting after login and never asks for DB/auth/emai
     expect(args).not.toContain("disconnect");
   }
 });
+test("hosting setup keeps the previous Node.js target for older starters", async () => {
+  const root = await fixture();
+  const path = join(root, "package.json");
+  const manifest = JSON.parse(await readFile(path, "utf-8"));
+  manifest.engines.node = ">=24.15.0";
+  await writeFile(path, JSON.stringify(manifest));
+  const h = harness();
+  await setupVercel(root, h.ui, h);
+  expect(h.project.nodeVersion).toBe("24.x");
+  expect(h.reports.join("\n")).toContain("Node.js 24.x");
+});
+
 for (const provider of ["turso", "planetscale-postgres"] as const) {
   test(`${provider}: isolated targets, hidden secrets, variables before Git, rerun preserves remote secrets and overrides`, async () => {
     const root = await fixture(provider);

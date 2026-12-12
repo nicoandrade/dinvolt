@@ -6,7 +6,7 @@ Connect your generated app to Vercel. Your Git repository supplies the code, and
 
 Prepare these first:
 
-- **Node.js 24.15+, npm and Git** on your computer.
+- **Node.js 26.x, npm and Git** on your computer.
 - A Git repository with your app published on **`main`**.
 - A Vercel account with access to the repository. Authorize Vercel's Git provider app for your team.
 - For admin projects, a configured **production database**. Prepare staging too if you want Preview deployments.
@@ -199,12 +199,14 @@ Dinvolt configures these Vercel settings:
 | Setting                   | Value                                         |
 | ------------------------- | --------------------------------------------- |
 | Framework                 | Next.js                                       |
-| Node.js                   | 24.x                                          |
+| Node.js                   | 26.x for new projects.                        |
 | Root Directory            | App directory relative to the Git repository. |
 | Build, install and output | Framework and lockfile defaults.              |
 | Production Branch         | `main`                                        |
 
-Locally, it saves `.vercel/project.json` and its Git ignore rule. It uses the pinned official Vercel CLI **65.11.0** through npm.
+For earlier Dinvolt projects with the original Node.js 24 minimum or no `engines.node` setting, setup keeps the previous 24.x hosting setting.
+
+Locally, it saves `.vercel/project.json` and its Git ignore rule. It uses the pinned official Vercel CLI **69.1.0** through npm.
 
 The command does not upload local source, commit or push changes. You manage the repository and migrations through your own workflow.
 
