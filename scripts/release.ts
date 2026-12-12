@@ -86,6 +86,35 @@ export function isRegistryPropagationError(error: unknown) {
   );
 }
 
+const propagationTimeoutMs = 10 * 60_000;
+const retryIntervalMs = 10_000;
+
+export async function waitForRegistry(
+  check: () => Promise<boolean>,
+  now = () => performance.now(),
+  wait: (ms: number) => Promise<void> = setTimeout
+) {
+  const deadline = now() + propagationTimeoutMs;
+  while (now() < deadline) {
+    try {
+      if (await check()) {
+        return;
+      }
+    } catch (error) {
+      if (!isRegistryPropagationError(error)) {
+        throw error;
+      }
+    }
+    const remaining = deadline - now();
+    if (remaining > 0) {
+      await wait(Math.min(retryIntervalMs, remaining));
+    }
+  }
+  throw new Error(
+    "npm accepted the upload but verification is still pending after 10 minutes. Check the registry before retrying publication."
+  );
+}
+
 async function metadata() {
   const eventPath = process.env.GITHUB_EVENT_PATH;
   assert.ok(eventPath, "GITHUB_EVENT_PATH is required.");
@@ -187,50 +216,32 @@ async function main(command: string | undefined) {
   }
   assert.equal(command, "verify", "Expected validate, pack or verify.");
   const archive = JSON.parse(await readFile(record, "utf-8")) as Archive;
-  for (let attempt = 0; attempt < 18; attempt += 1) {
+  await waitForRegistry(async () => {
     const response = await fetch(
       `https://registry.npmjs.org/dinvolt/${release.version}`,
       { signal: AbortSignal.timeout(15_000) }
     );
-    if (response.ok) {
-      verifyRegistryArchive(archive, await response.json());
-      const tagsResponse = await fetch(
-        "https://registry.npmjs.org/-/package/dinvolt/dist-tags",
-        { signal: AbortSignal.timeout(15_000) }
-      );
-      assert.ok(tagsResponse.ok, "Could not verify npm dist-tags.");
-      const tags = (await tagsResponse.json()) as Record<string, string>;
-      if (tags[release.npmTag] !== release.version) {
-        await setTimeout(10_000);
-        continue;
-      }
-      try {
-        await smoke(`dinvolt@${release.version}`, release.version, false);
-      } catch (error) {
-        if (!isRegistryPropagationError(error)) {
-          throw error;
-        }
-        console.log(
-          "npm metadata is still propagating; retrying the installed CLI check."
-        );
-        await setTimeout(10_000);
-        continue;
-      }
-      console.log(
-        `Verified dinvolt@${release.version} and its published archive.`
-      );
-      return;
+    if (response.status === 404) {
+      return false;
     }
-    assert.equal(
-      response.status,
-      404,
+    assert.ok(
+      response.ok,
       `Registry verification failed: HTTP ${response.status}`
     );
-    await setTimeout(10_000);
-  }
-  throw new Error(
-    "npm accepted the upload but the version is not available yet. Check the registry before retrying publication."
-  );
+    verifyRegistryArchive(archive, await response.json());
+    const tagsResponse = await fetch(
+      "https://registry.npmjs.org/-/package/dinvolt/dist-tags",
+      { signal: AbortSignal.timeout(15_000) }
+    );
+    assert.ok(tagsResponse.ok, "Could not verify npm dist-tags.");
+    const tags = (await tagsResponse.json()) as Record<string, string>;
+    if (tags[release.npmTag] !== release.version) {
+      return false;
+    }
+    await smoke(`dinvolt@${release.version}`, release.version, false);
+    return true;
+  });
+  console.log(`Verified dinvolt@${release.version} and its published archive.`);
 }
 
 if (import.meta.main) {

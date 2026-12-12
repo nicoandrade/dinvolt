@@ -5,6 +5,7 @@ import {
   isRegistryPropagationError,
   releaseMetadata,
   verifyRegistryArchive,
+  waitForRegistry,
 } from "../scripts/release.ts";
 
 const manifest = { name: "dinvolt", version: "0.1.1" };
@@ -101,4 +102,57 @@ test("registry propagation retries missing versions but exposes CLI and authenti
   expect(isRegistryPropagationError({ stderr: "npm error code ETARGET" })).toBe(
     false
   );
+});
+
+test("verification survives delayed metadata and a cached download 404 in the ninth minute", async () => {
+  let elapsed = 0;
+  await waitForRegistry(
+    async () => {
+      if (elapsed < 4 * 60_000) {
+        return false;
+      }
+      if (elapsed < 9 * 60_000) {
+        throw Object.assign(new Error("npm failed"), {
+          stderr: "npm error code E404",
+        });
+      }
+      return true;
+    },
+    () => elapsed,
+    async (ms) => {
+      expect(ms).toBe(10_000);
+      elapsed += ms;
+    }
+  );
+  expect(elapsed).toBe(9 * 60_000);
+});
+
+test("registry checks share a ten-minute deadline including request time", async () => {
+  let elapsed = 0;
+  await expect(
+    waitForRegistry(
+      async () => {
+        elapsed += 2500;
+        return false;
+      },
+      () => elapsed,
+      async (ms) => {
+        elapsed += ms;
+      }
+    )
+  ).rejects.toThrow("10 minutes");
+  expect(elapsed).toBe(600_000);
+});
+
+test("registry verification fails immediately on integrity errors", async () => {
+  let attempts = 0;
+  await expect(
+    waitForRegistry(async () => {
+      attempts += 1;
+      throw Object.assign(new Error("integrity failure"), {
+        stderr: "npm error code EINTEGRITY",
+      });
+    })
+  ).rejects.toThrow("integrity failure");
+  expect(attempts).toBe(1);
 });

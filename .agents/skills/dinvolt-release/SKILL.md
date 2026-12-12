@@ -66,7 +66,7 @@ Publishing the GitHub release triggers `.github/workflows/publish.yml` through `
 
    Confirm the reported version equals the target and the help command succeeds.
 
-Registry propagation can temporarily return `E404` or `ETARGET` after an accepted upload. Retry read-only verification for up to five minutes, with waits of at most 30 seconds; do not publish again to solve propagation. If still unavailable, report the exact incomplete verification.
+Registry propagation can temporarily return `E404` or `ETARGET` after an accepted upload. The workflow retries verification every 10 seconds for up to 10 minutes. Use the same window for independent read-only checks. Never repeat the upload to solve propagation. If still unavailable, report the exact incomplete verification.
 
 On workflow failure, inspect whether npm accepted the upload before retrying anything. A transient failure before publication can justify one workflow retry with unchanged content. After an accepted upload, only verify the existing version; never rerun publication blindly. Source corrections after a published release require a new version/tag. Report persistent authentication, integrity, or workflow problems with the failing step and needed action; do not silently switch to manual npm publishing or change trusted-publisher settings.
 

@@ -23,7 +23,7 @@ npm currently requires a new trusted publisher to complete its first successful 
 1. Update `package.json` and move the upcoming changes from `Unreleased` in `CHANGELOG.md` into a dated version section. For example, version `0.1.1` needs `## 0.1.1 - YYYY-MM-DD`.
 2. Run the local checks and exercise the affected generated application flows. Commit and push the release source, documentation and changelog together.
 3. On GitHub, create and publish a release with the matching tag, such as `v0.1.1`, pointing to that commit. The tagged commit must contain the publishing workflow. For a prerelease, use a version such as `0.2.0-beta.1`, tag `v0.2.0-beta.1`, and select GitHub's prerelease option.
-4. Watch the `Publish npm release` run in GitHub Actions. Success means the tested archive was published and its registry integrity and CLI were verified. npm may take a few minutes to make an accepted upload available.
+4. Watch the `Publish npm release` run in GitHub Actions. After npm accepts the upload, the workflow retries verification every 10 seconds for up to 10 minutes while the version, dist-tag or package download propagates. It checks the archive integrity and runs the installed CLI. It never repeats the upload.
 
 Version mismatches or failed checks stop the workflow before publication. A GitHub release already exists when the workflow runs: a failed run does not remove that release or roll back npm. Inspect the failure and registry state before retrying. If npm has already accepted the version, do not try to replace its contents; verify that version or prepare a new one. A corrected commit needs a new release tag/version rather than silently moving an existing release tag.
 
