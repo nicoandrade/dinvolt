@@ -1,7 +1,6 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
 import settings from "../catalog/skills/config.json" with { type: "json" };
 import { defaultDatabase } from "./database.ts";
@@ -70,7 +69,7 @@ export async function installProjectSkills(
   }
   for (const { source, skills, bundled } of selected) {
     const installSource = bundled
-      ? fileURLToPath(new URL("../skills", import.meta.url))
+      ? await realpath(new URL("../skills", import.meta.url))
       : source;
     try {
       // Copy each target independently: upstream's shared symlink install can
@@ -95,6 +94,9 @@ export async function installProjectSkills(
       const lock = JSON.parse(
         await readFile(join(directory, "skills-lock.json"), "utf-8")
       );
+      // Skills writes local sources relative to the child's physical cwd.
+      // Resolve symlinks (e.g. macOS /var) before applying any ".." segments.
+      const lockRoot = bundled ? await realpath(directory) : directory;
       for (const name of skills) {
         for (const target of skillTargets) {
           if (
@@ -108,12 +110,11 @@ export async function installProjectSkills(
             throw new Error(`Empty SKILL.md for ${name} (${target.agent}).`);
           }
         }
-        // Skills stores local sources relative to the project in newer locks.
         const lockedSource = lock.skills?.[name]?.source;
         if (
           typeof lockedSource !== "string" ||
           (bundled
-            ? resolve(directory, lockedSource) !== installSource
+            ? resolve(lockRoot, lockedSource) !== installSource
             : lockedSource !== installSource) ||
           !lock.skills[name].computedHash
         ) {

@@ -5,6 +5,7 @@ import {
   readFile,
   readdir,
   rm,
+  symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -144,8 +145,14 @@ test.each(["turso", "planetscale-postgres"] as const)(
   }
 );
 
-test("bundled skill installs through the real CLI with a portable lock and preserves external entries", async () => {
-  const directory = await fixture();
+test("the real CLI installs bundled skills through a symlinked staging path and preserves a portable lock", async () => {
+  // The installer computes relative sources from its physical working directory.
+  // Use a deeper alias so resolving them from the logical path cannot work.
+  const root = await fixture();
+  const alias = join(root, "nested", "temp");
+  await mkdir(join(root, "nested"));
+  await symlink(await fixture(), alias, "dir");
+  const directory = join(alias, "project");
   await installProjectSkills(
     directory,
     {},

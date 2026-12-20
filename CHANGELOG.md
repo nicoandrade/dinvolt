@@ -6,7 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
-[Compare unreleased changes](https://github.com/nicoandrade/dinvolt/compare/v0.7.0...HEAD)
+[Compare unreleased changes](https://github.com/nicoandrade/dinvolt/compare/v0.7.1...HEAD)
+
+## 0.7.1 - 2026-12-20
+
+[Compare changes](https://github.com/nicoandrade/dinvolt/compare/v0.7.0...v0.7.1)
+
+### Fixed
+
+- `dinvolt create` now recognizes bundled skills when the temporary project directory uses a symbolic link. This fixes the `Missing project lock entry for keep-a-changelog` error when running `bunx` on macOS.
 
 ## 0.7.0 - 2026-12-12
 
